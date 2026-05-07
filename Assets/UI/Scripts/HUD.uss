@@ -1,0 +1,32 @@
+/* Container chính bao phủ toàn màn hình */
+.hud-root {
+    flex-grow: 1;
+}
+
+/* Khung chứa điểm số nằm ở góc trên bên phải */
+.score-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.4); /* Nền đen mờ 40% */
+    padding: 10px 15px;
+    border-radius: 15px;
+}
+
+/* Icon giỏ trái cây - Sử dụng đường dẫn chính xác */
+.score-icon {
+    width: 80px;
+    height: 80px;
+    background-image: url("project://database/Assets/Sprites/UI/Screen/FruitBasket.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Chữ hiển thị điểm số */
+.score-text {
+    font-size: 50px;
+    color: white;
+    margin-left: 10px;
+    -unity-font-style: bold;
+}
