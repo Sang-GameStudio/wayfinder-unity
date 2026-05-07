@@ -5,13 +5,13 @@ public class PlayMove : MonoBehaviour
 {
     [Header("Movement Settings")]
     [SerializeField] float moveSpeed = 10f;
-    [SerializeField] float jumpSpeed = 15f; // Lực nhảy
+    [SerializeField] float jumpSpeed = 15f;
     [SerializeField] float doubleJumpMultiplier = 1.2f; // nhảy lần 2 cao hơn 20%
 
     [Header("Detection Settings")]
     [SerializeField] BoxCollider2D feetCollider;
-    [SerializeField] float coyoteTime = 0.2f; // thời gian "nhảy lò xo"
-    [SerializeField] float jumpBufferTime = 0.2f;  // Thời gian chờ lệnh nhảy
+    [SerializeField] float coyoteTime = 0.2f;
+    [SerializeField] float jumpBufferTime = 0.2f;
 
 
     // Khai báo các biến hỗ trợ logic
@@ -19,82 +19,66 @@ public class PlayMove : MonoBehaviour
     float jumpBufferCounter;
     int jumpCount = 0;
 
-
     Vector2 moveInput;
     Rigidbody2D myRidibody;
     Animator myAnimator;
-
 
     void Start()
     {
         myRidibody = GetComponent<Rigidbody2D>();
         myAnimator = GetComponent<Animator>();
-
     }
-
 
     void Update()
     {
         UpdateTimers();
         Run();
         FlipScript();
-        CheckJump(); // thực hiện nhảy ở update để Jump Buffer có tác dụng
+        CheckJump();
         HandleAirAnimations();
     }
 
     void UpdateTimers()
     {
-        // Coyote time: chỉ reset JumpCont khi thực sự hạ cánh ( vận tốc y <= 0)
+        // SỬA TẠI ĐÂY: Tách biệt logic Grounded và logic đếm ngược trên không
         if (IsGrounded())
         {
-            coyoteTimeCounter = coyoteTime;
+            // Khi chạm đất và tốc độ rơi gần như bằng 0 thì reset số lần nhảy
             if (myRidibody.linearVelocity.y <= 0.1f)
             {
-                jumpCount = 0; // Reset số lần nhảy khi chạm đất    
+                coyoteTimeCounter = coyoteTime; // Giữ đầy thanh Coyote Time khi đi trên đất
+                jumpCount = 0;
             }
-            else
-            {
-                coyoteTimeCounter -= Time.deltaTime;
-            }
+        }
+        else
+        {
+            // Khi rời mặt đất (rơi tự do hoặc nhảy), thời gian Coyote Time bắt đầu đếm lùi
+            coyoteTimeCounter -= Time.deltaTime;
+        }
 
-            // Jump Buffer: Giảm thời gian chờ
-            if (jumpBufferCounter > 0)
-            {
-                jumpBufferCounter -= Time.deltaTime;
-            }
-
+        // SỬA TẠI ĐÂY: Jump Buffer phải luôn luôn đếm ngược bất kể đang ở đâu
+        if (jumpBufferCounter > 0)
+        {
+            jumpBufferCounter -= Time.deltaTime;
         }
     }
 
     bool IsGrounded()
     {
-        // Chỉ kiểm tra va chạm với Layer Groud
         return feetCollider.IsTouchingLayers(LayerMask.GetMask("Ground"));
     }
 
-    //Kiểm tra xem nhân vật có đang chạm đất không để reset số lần nhảy
-    void CheckGrounded()
-    {
-        //Kiểm tra xem Collider có đang chạm vào Layer "Platforms" không
-        if (IsGrounded() && (myRidibody.linearVelocity.y <= Mathf.Epsilon))
-        {
-            myAnimator.SetBool("IsJumping", false);
-            myAnimator.SetBool("IsFalling", false);
-        }
-    }
-
-    // Hàm thực hiện cú nhảy ( logic chính ) 
     void CheckJump()
     {
         if (jumpBufferCounter > 0)
         {
-            // Nhảy lần 1: từ mật đất hoặc trong thời gian Coyote Time
+            // Nhảy lần 1: Có thể nhảy nếu còn trong thời gian Coyote Time (kể cả vừa rời đất)
             if (jumpCount == 0 && coyoteTimeCounter > 0)
             {
                 ExecuteJump(jumpSpeed);
                 myAnimator.SetBool("IsJumping", true);
             }
-            // nhảy lần 2
+            // Nhảy lần 2 (Double Jump): Phải ở trên không và chưa nhảy quá số lần cho phép
             else if (jumpCount > 0 && jumpCount < 2)
             {
                 ExecuteJump(jumpSpeed * doubleJumpMultiplier);
@@ -105,19 +89,19 @@ public class PlayMove : MonoBehaviour
 
     void ExecuteJump(float force)
     {
-        myRidibody.linearVelocity = new Vector2(myRidibody.linearVelocity.x, jumpSpeed);
-        jumpCount++; // Tăng số lần nhảy lên
-        jumpBufferCounter = 0f;
-        coyoteTimeCounter = 0f; // Reset đẻ không nhảy lần 1 trên không
+        // SỬA TẠI ĐÂY: Sử dụng biến 'force' được truyền vào thay vì cố định 'jumpSpeed'
+        myRidibody.linearVelocity = new Vector2(myRidibody.linearVelocity.x, force);
 
+        jumpCount++;
+        jumpBufferCounter = 0f; // Reset ngay sau khi đã thực hiện nhảy
+        coyoteTimeCounter = 0f; // Khóa Coyote Time để không ăn lận nhảy lần 1 trên không
     }
 
-    // Hàm OnJump tự động gọi khi nhấn jump ( space )
     void OnJump(InputValue value)
     {
         if (value.isPressed)
         {
-            jumpBufferCounter = jumpBufferTime;
+            jumpBufferCounter = jumpBufferTime; // Kích hoạt bộ đệm chờ nhảy
         }
     }
 
@@ -130,20 +114,17 @@ public class PlayMove : MonoBehaviour
             return;
         }
 
-        // Bất kể nguyên nhân gì (nhảy hoặc nấm đẩy), hễ bay lên là hiện Jump
         if (myRidibody.linearVelocity.y > 0.1f)
         {
             myAnimator.SetBool("IsJumping", true);
             myAnimator.SetBool("IsFalling", false);
         }
-        // Hễ rơi xuống là hiện Fall
         else if (myRidibody.linearVelocity.y < -0.1f)
         {
             myAnimator.SetBool("IsFalling", true);
             myAnimator.SetBool("IsJumping", false);
         }
     }
-
 
     void OnMove(InputValue value)
     {
@@ -153,11 +134,8 @@ public class PlayMove : MonoBehaviour
     void Run()
     {
         myRidibody.linearVelocity = new Vector2(moveInput.x * moveSpeed, myRidibody.linearVelocity.y);
-
-        // chuyển animation run
         bool hasRunning = Mathf.Abs(myRidibody.linearVelocity.x) > Mathf.Epsilon;
         myAnimator.SetBool("IsRunning", hasRunning);
-
     }
 
     void FlipScript()
@@ -169,19 +147,12 @@ public class PlayMove : MonoBehaviour
         }
     }
 
-    // Thêm vào trong class PlayMove
     public void Die()
     {
         Debug.Log("Player đã tử trận!");
-        // Kích hoạt animation Hit của Player
-        // GetComponent<Animator>().SetTrigger("Hit");
-
-        // Khóa điều khiển
         this.enabled = false;
         GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
         GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
-
-        // Load lại màn chơi sau 1 giây
         Invoke("ReloadLevel", 1f);
     }
 

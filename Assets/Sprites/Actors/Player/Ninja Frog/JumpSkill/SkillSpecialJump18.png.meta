@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c5da816d6eaf2bb45a3d258ef9fbf1ca
+guid: 26bc300fcc75c2743b3dabad0c4003eb
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8291493954123898423
-    second: SkillSpecialJump18_0
+      213: -8106708894995906424
+    second: SkillSpecialJump19_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: SkillSpecialJump18_0
+      name: SkillSpecialJump19_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 30
-        height: 24
+        height: 23
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 73e9ad032dd411370800000000000000
-      internalID: 8291493954123898423
+      spriteID: 8800540163f2f7f80800000000000000
+      internalID: -8106708894995906424
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      SkillSpecialJump18_0: 8291493954123898423
+      SkillSpecialJump19_0: -8106708894995906424
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

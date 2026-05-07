@@ -123,4 +123,37 @@ public class MushroomAI : Enemy
         // 3. Biến mất sau 0.5 giây (để kịp xem animation Hit)
         Invoke("Die", 0.5f);
     }
+
+    // --- HÀM BỔ SUNG: VẼ TIA RAYCAST ĐỂ MÔ PHỎNG ---
+    private void OnDrawGizmos()
+    {
+        // Nếu chưa kéo vị trí wallCheck vào Inspector thì không vẽ để tránh lỗi
+        if (wallCheck == null) return;
+
+        // Lưu ý: Chạy lại các tia Raycast trong Gizmos bằng thông số y hệt như MoveLogic để đảm bảo hiển thị chính xác 100%
+
+        // 1. Tia kiểm tra ĐẤT PHÍA TRƯỚC (Chiều dài 0.5f)
+        bool isFrontGrounded = Physics2D.Raycast(wallCheck.position, Vector2.down, 0.5f, groundLayer);
+        // Nếu chạm đất -> Màu Xanh (An toàn). Nếu hụt đất (vực) -> Màu Đỏ (Quay đầu).
+        Gizmos.color = isFrontGrounded ? Color.green : Color.red;
+        Gizmos.DrawLine(wallCheck.position, wallCheck.position + Vector3.down * 0.5f);
+        // Vẽ thêm một chấm nhỏ ở đầu tia để dễ nhìn độ dài
+        Gizmos.DrawSphere(wallCheck.position + Vector3.down * 0.5f, 0.05f);
+
+
+        // 2. Tia kiểm tra TƯỜNG PHÍA TRƯỚC (Chiều dài 0.2f)
+        Vector3 wallDir = transform.right * walkDirection;
+        bool isHittingWall = Physics2D.Raycast(wallCheck.position, wallDir, 0.2f, groundLayer);
+        // Nếu không vướng tường -> Màu Xanh. Nếu đâm vào tường -> Màu Đỏ (Quay đầu).
+        Gizmos.color = isHittingWall ? Color.red : Color.green;
+        Gizmos.DrawLine(wallCheck.position, wallCheck.position + wallDir * 0.2f);
+        Gizmos.DrawSphere(wallCheck.position + wallDir * 0.2f, 0.04f);
+
+
+        // 3. Tia kiểm tra DƯỚI CHÂN NẤM (Chiều dài 0.6f)
+        bool isActuallyOnGround = Physics2D.Raycast(transform.position, Vector2.down, 0.6f, groundLayer);
+        // Màu vàng chanh nếu đang đứng trên đất, màu trắng nếu đang ở trên không
+        Gizmos.color = isActuallyOnGround ? Color.yellow : Color.white;
+        Gizmos.DrawLine(transform.position, transform.position + Vector3.down * 0.6f);
+    }
 }

@@ -95,7 +95,7 @@ public class FatBirdAI : Enemy
         if (collision.gameObject.CompareTag("Player"))
         {
             ContactPoint2D contact = collision.GetContact(0);
-            
+
             // 1. Kiểm tra nếu Player nhảy lên đầu (va chạm từ trên xuống)
             if (contact.normal.y < -0.5f)
             {
@@ -109,7 +109,7 @@ public class FatBirdAI : Enemy
                 var playerMove = collision.gameObject.GetComponent<PlayMove>();
                 if (playerMove != null)
                 {
-                    playerMove.Die();
+                    // playerMove.Die();
                 }
                 StartReturn();
             }
@@ -121,7 +121,7 @@ public class FatBirdAI : Enemy
             rb.linearVelocity = Vector2.zero;
             rb.bodyType = RigidbodyType2D.Kinematic;
             stateTimer = groundWaitTime;
-            
+
             animator.Play("Ground");
         }
     }
@@ -129,7 +129,7 @@ public class FatBirdAI : Enemy
     void HitByPlayer(GameObject player)
     {
         animator.SetTrigger("IsHitting");
-        
+
         Rigidbody2D playerRb = player.GetComponent<Rigidbody2D>();
         if (playerRb != null)
         {
@@ -140,7 +140,7 @@ public class FatBirdAI : Enemy
         rb.bodyType = RigidbodyType2D.Kinematic;
         rb.linearVelocity = Vector2.zero;
         GetComponent<Collider2D>().enabled = false;
-        
+
         Invoke("Die", 0.5f);
     }
 

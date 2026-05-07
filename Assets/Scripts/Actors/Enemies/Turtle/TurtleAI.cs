@@ -9,21 +9,54 @@ public class TurtleAI : Enemy
     [SerializeField] float withSpikesDuration = 3f; // Thời gian giữ gai (idle_01)
     [SerializeField] float transitionDuration = 0.5f; // Thời gian chạy animation (spikesOut/spikesIn)
 
+    // --- BỔ SUNG CÀI ĐẶT BẤT ĐỒNG BỘ ---
+    [Header("Simulation Settings")]
+    [SerializeField] bool randomizeStart = true;    // Tích chọn để các con rùa tự lệch pha nhau
+
     private TurtleState currentState = TurtleState.Safe;
     private float stateTimer;
 
     protected override void Start()
     {
         base.Start();
-        // Reset rùa về trạng thái an toàn ban đầu
-        currentState = TurtleState.Safe;
-        stateTimer = noSpikesDuration;
 
         // Đảm bảo Body Type là Dynamic để rùa nằm trên mặt đất
         rb.bodyType = RigidbodyType2D.Dynamic;
         rb.constraints = RigidbodyConstraints2D.FreezeRotation;
 
-        animator.SetBool("IsSpikesOutting", false);
+        // --- XỬ LÝ LOGIC BẤT ĐỒNG BỘ KHI VỪA BẮT ĐẦU ---
+        if (randomizeStart)
+        {
+            // Ngẫu nhiên chọn 1 trong 3 trạng thái: 0 (Safe), 1 (Dangerous), 2 (Hiding)
+            currentState = (TurtleState)Random.Range(0, 3);
+
+            // Dựa vào trạng thái được chọn ngẫu nhiên để thiết lập thời gian chờ và animation tương ứng
+            switch (currentState)
+            {
+                case TurtleState.Safe:
+                    stateTimer = Random.Range(0f, noSpikesDuration);
+                    animator.SetBool("IsSpikesOutting", false);
+                    break;
+
+                case TurtleState.Dangerous:
+                    // Tổng thời gian của Dangerous là thời gian mọc + thời gian giữ gai
+                    stateTimer = Random.Range(0f, transitionDuration + withSpikesDuration);
+                    animator.SetBool("IsSpikesOutting", true);
+                    break;
+
+                case TurtleState.Hiding:
+                    stateTimer = Random.Range(0f, transitionDuration);
+                    animator.SetBool("IsSpikesOutting", false);
+                    break;
+            }
+        }
+        else
+        {
+            // Nếu không dùng random thì quay về logic mặc định (Đồng bộ)
+            currentState = TurtleState.Safe;
+            stateTimer = noSpikesDuration;
+            animator.SetBool("IsSpikesOutting", false);
+        }
     }
 
     void Update()
@@ -45,7 +78,6 @@ public class TurtleAI : Enemy
                 // Từ Safe -> Bắt đầu mọc gai (Dangerous)
                 currentState = TurtleState.Dangerous;
                 animator.SetBool("IsSpikesOutting", true);
-                // Đợi thời gian mọc gai + thời gian giữ gai
                 stateTimer = transitionDuration + withSpikesDuration;
                 break;
 
@@ -53,7 +85,6 @@ public class TurtleAI : Enemy
                 // Hết thời gian giữ gai -> Bắt đầu thu gai (Hiding)
                 currentState = TurtleState.Hiding;
                 animator.SetBool("IsSpikesOutting", false);
-                // Vẫn tính là nguy hiểm trong lúc đang thu gai
                 stateTimer = transitionDuration;
                 break;
 
@@ -76,7 +107,7 @@ public class TurtleAI : Enemy
             if (currentState == TurtleState.Dangerous || currentState == TurtleState.Hiding)
             {
                 // Có gai -> Chạm đâu cũng chết
-                if (playerMove != null) playerMove.Die();
+                // if (playerMove != null) playerMove.Die();
             }
             // 2. Trạng thái AN TOÀN (idle_02)
             else
@@ -89,7 +120,7 @@ public class TurtleAI : Enemy
                 // Nếu chạm ngang hoặc dưới -> Player vẫn chết
                 else
                 {
-                    if (playerMove != null) playerMove.Die();
+                    // if (playerMove != null) playerMove.Die();
                 }
             }
         }

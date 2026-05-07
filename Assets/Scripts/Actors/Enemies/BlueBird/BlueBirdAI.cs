@@ -8,6 +8,9 @@ public class BlueBirdAI : Enemy
     [SerializeField] bool isSpriteFacingRight = false; // BlueBird trong ảnh nhìn TRÁI nên để false
     [SerializeField] bool randomizeStart = true;
 
+    [Header("Simulation Visuals (Nâng Cấp)")]
+    [SerializeField] float pathThickness = 6f; // Độ dày của đường tuần tra xanh lá (Chỉnh trong Inspector)
+
     private Vector3 startPosition;
     private int walkDirection = 1; // 1: Phải, -1: Trái
 
@@ -62,12 +65,10 @@ public class BlueBirdAI : Enemy
 
     void UpdateSpriteDirection()
     {
-        // Đồng bộ hướng nhìn của Sprite với hướng di chuyển
         float scaleX = isSpriteFacingRight ? walkDirection : -walkDirection;
         transform.localScale = new Vector3(scaleX, 1f, 1f);
     }
 
-    // --- Giữ nguyên hàm OnCollisionEnter2D và Die của bạn ---
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Player"))
@@ -84,11 +85,34 @@ public class BlueBirdAI : Enemy
         }
     }
 
-    private void OnDrawGizmosSelected()
+    // --- HÀM VẼ GIZMOS NÂNG CẤP: VẼ ĐƯỜNG BAY DÀY TÙY CHỈNH ---
+    private void OnDrawGizmos()
     {
-        // Vẽ một đường màu xanh lá cây thể hiện quãng đường bay
+        // Xác định vị trí tâm (Nếu game đang chạy thì lấy startPosition gốc, nếu chưa chạy thì lấy vị trí hiện tại trong Scene)
+        Vector3 centerPos = (Application.isPlaying) ? startPosition : transform.position;
+
+        // Tính toán vị trí 2 đầu mút của đường tuần tra
+        Vector3 leftPoint = centerPos + Vector3.left * patrolRange;
+        Vector3 rightPoint = centerPos + Vector3.right * patrolRange;
+
+        // 1. Vẽ đường thẳng nét dày màu xanh lá thể hiện vùng tuần tra
+        DrawThickLine(leftPoint, rightPoint, pathThickness, Color.green);
+
+        // 2. Vẽ thêm 2 nút tròn nhỏ ở 2 đầu giới hạn để nhìn rõ điểm quay đầu của chim
         Gizmos.color = Color.green;
-        Vector3 pos = (Application.isPlaying) ? startPosition : transform.position;
-        Gizmos.DrawLine(pos + Vector3.left * patrolRange, pos + Vector3.right * patrolRange);
+        Gizmos.DrawSphere(leftPoint, 0.1f);
+        Gizmos.DrawSphere(rightPoint, 0.1f);
+    }
+
+    // Hàm phụ trợ dùng để vẽ nét dày (Đảm bảo an toàn không lỗi khi Build game)
+    void DrawThickLine(Vector3 start, Vector3 end, float thickness, Color color)
+    {
+#if UNITY_EDITOR
+        UnityEditor.Handles.color = color;
+        UnityEditor.Handles.DrawAAPolyLine(thickness, start, end);
+#else
+        Gizmos.color = color;
+        Gizmos.DrawLine(start, end);
+#endif
     }
 }

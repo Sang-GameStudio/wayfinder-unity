@@ -1,7 +1,3 @@
-/*
-2026-05-03 AI-Tag
-This was created with the help of Assistant, a Unity Artificial Intelligence product.
-*/
 /* Container chính bao phủ toàn màn hình */
 .hud-root {
     flex-grow: 1;

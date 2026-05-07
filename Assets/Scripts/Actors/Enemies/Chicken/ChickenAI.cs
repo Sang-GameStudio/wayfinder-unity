@@ -13,9 +13,20 @@ public class ChickenAI : Enemy
     [Header("Movement Settings")]
     [SerializeField] float moveSpeed = 4f;
 
+    [Header("Simulation Visuals (Nâng Cấp Siêu Nét)")]
+    [SerializeField] float rayThickness = 6f;          // Độ dày của các tia kiểm tra đất/tường/lazer
+    [SerializeField] bool showRadarZone = true;          // Bật/Tắt vẽ vùng Radar
+    [SerializeField] float radarBorderThickness = 4f;   // ĐỘ DÀY VIỀN KHUNG RADAR (Chỉnh viền to nhỏ ở đây)
+
+    [Space(5)]
+    [Header("Radar Colors Customize")]
+    [SerializeField] Color radarIdleColor = new Color(0f, 0.8f, 1f, 0.1f);   // Màu nền khi đứng yên (Mặc định: Xanh Cyan mờ)
+    [SerializeField] Color borderIdleColor = new Color(0f, 0.8f, 1f, 0.8f);  // Màu viền khi đứng yên (Mặc định: Xanh Cyan rõ)
+    [SerializeField] Color radarChaseColor = new Color(1f, 0f, 0.2f, 0.15f); // Màu nền khi đuổi (Mặc định: Đỏ Neon mờ)
+    [SerializeField] Color borderChaseColor = new Color(1f, 0f, 0.2f, 0.9f); // Màu viền khi đuổi (Mặc định: Đỏ Neon rõ)
+
     private bool isChasing = false;
     private Transform playerTransform;
-    private int currentDir = 1;
 
     protected override void Start()
     {
@@ -28,7 +39,6 @@ public class ChickenAI : Enemy
     {
         if (playerTransform == null) return;
 
-        // 1. Kiểm tra khoảng cách theo phương ngang và phương dọc riêng biệt
         float xDistance = Mathf.Abs(transform.position.x - playerTransform.position.x);
         float yDistance = Mathf.Abs(transform.position.y - playerTransform.position.y);
 
@@ -44,50 +54,14 @@ public class ChickenAI : Enemy
         HandleMovement();
     }
 
-    // void HandleMovement()
-    // {
-    //     if (isChasing)
-    //     {
-    //         // Xác định hướng về phía Player
-    //         int moveDir = (playerTransform.position.x > transform.position.x) ? 1 : -1;
-
-    //         // 2. KIỂM TRA THÔNG MINH: Vực và Tường
-    //         bool isFrontGrounded = Physics2D.Raycast(wallCheck.position, Vector2.down, 0.5f, groundLayer);
-    //         bool isHittingWall = Physics2D.Raycast(wallCheck.position, Vector2.right * moveDir, 0.2f, groundLayer);
-
-    //         if (isFrontGrounded && !isHittingWall)
-    //         {
-    //             animator.SetBool("IsRunning", true);
-    //             rb.linearVelocity = new Vector2(moveDir * moveSpeed, rb.linearVelocity.y);
-    //             UpdateFacing(moveDir);
-    //         }
-    //         else
-    //         {
-    //             // Dừng lại nếu gặp vực hoặc tường dù đang muốn đuổi theo
-    //             StopMoving();
-    //             // Vẫn quay mặt về phía player để "nhìn"
-    //             UpdateFacing(moveDir);
-    //         }
-    //     }
-    //     else
-    //     {
-    //         StopMoving();
-    //     }
-    // }
-
     void HandleMovement()
     {
         if (isChasing)
         {
             int moveDir = (playerTransform.position.x > transform.position.x) ? 1 : -1;
 
-            // Bắn tia kiểm tra (Tăng độ dài tia xuống 0.7f để chắc chắn chạm đất)
             bool isFrontGrounded = Physics2D.Raycast(wallCheck.position, Vector2.down, 0.7f, groundLayer);
             bool isHittingWall = Physics2D.Raycast(wallCheck.position, Vector2.right * moveDir, 0.3f, groundLayer);
-
-            // Vẽ tia Debug để bạn dễ kiểm tra trong Scene
-            Debug.DrawRay(wallCheck.position, Vector2.down * 0.7f, isFrontGrounded ? Color.green : Color.red);
-            Debug.DrawRay(wallCheck.position, Vector2.right * moveDir * 0.3f, isHittingWall ? Color.red : Color.green);
 
             if (isFrontGrounded && !isHittingWall)
             {
@@ -97,7 +71,6 @@ public class ChickenAI : Enemy
             }
             else
             {
-                // Nếu thấy vực hoặc tường -> Dừng lại
                 StopMoving();
                 UpdateFacing(moveDir);
             }
@@ -128,14 +101,6 @@ public class ChickenAI : Enemy
             {
                 DieByJump(collision.gameObject);
             }
-            else
-            {
-                var playerMove = collision.gameObject.GetComponent<PlayMove>();
-                if (playerMove != null)
-                {
-                    // playerMove.Die();
-                }
-            }
         }
     }
 
@@ -150,5 +115,80 @@ public class ChickenAI : Enemy
         Invoke("Die", 0.5f);
     }
 
+    // --- HÀM VẼ GIZMOS KHUNG RADAR SIÊU ĐẬM NÉT ---
+    private void OnDrawGizmos()
+    {
+        // I. VẼ VÙNG HỘP RADAR QUÉT PLAYER
+        if (showRadarZone)
+        {
+            Vector3 center = transform.position;
+            Vector3 size = new Vector3(detectionRange * 2f, maxDetectionHeight * 2f, 0f);
 
+            // 1. Vẽ ruột mờ bên trong
+            Gizmos.color = isChasing ? radarChaseColor : radarIdleColor;
+            Gizmos.DrawCube(center, size);
+
+            // 2. Vẽ 4 đường viền TO RÕ bao quanh hộp bằng Handles
+            Color currentBorderColor = isChasing ? borderChaseColor : borderIdleColor;
+
+            Vector3 topLeft = center + new Vector3(-detectionRange, maxDetectionHeight, 0);
+            Vector3 topRight = center + new Vector3(detectionRange, maxDetectionHeight, 0);
+            Vector3 bottomLeft = center + new Vector3(-detectionRange, -maxDetectionHeight, 0);
+            Vector3 bottomRight = center + new Vector3(detectionRange, -maxDetectionHeight, 0);
+
+            DrawThickLine(topLeft, topRight, radarBorderThickness, currentBorderColor);       // Cạnh trên
+            DrawThickLine(topRight, bottomRight, radarBorderThickness, currentBorderColor);   // Cạnh phải
+            DrawThickLine(bottomRight, bottomLeft, radarBorderThickness, currentBorderColor); // Cạnh dưới
+            DrawThickLine(bottomLeft, topLeft, radarBorderThickness, currentBorderColor);     // Cạnh trái
+        }
+
+        // II. VẼ TIA LAZER KHÓA MỤC TIÊU NỐI ĐẾN TRỰC TIẾP PLAYER
+        if (Application.isPlaying && isChasing && playerTransform != null)
+        {
+            DrawThickLine(transform.position, playerTransform.position, rayThickness + 2f, Color.magenta);
+            Gizmos.color = Color.magenta;
+            Gizmos.DrawSphere(playerTransform.position, 0.08f);
+        }
+
+        // III. VẼ TIA QUÉT ĐẤT VÀ TƯỜNG
+        if (wallCheck == null) return;
+
+        int moveDir = 1;
+        if (Application.isPlaying && playerTransform != null)
+        {
+            moveDir = (playerTransform.position.x > transform.position.x) ? 1 : -1;
+        }
+        else
+        {
+            moveDir = (transform.localScale.x > 0) ? 1 : -1;
+            if (!isSpriteFacingRight) moveDir *= -1;
+        }
+
+        bool isFrontGrounded = Physics2D.Raycast(wallCheck.position, Vector2.down, 0.7f, groundLayer);
+        bool isHittingWall = Physics2D.Raycast(wallCheck.position, Vector2.right * moveDir, 0.3f, groundLayer);
+
+        // Tia đất
+        Color groundColor = isFrontGrounded ? Color.green : Color.red;
+        DrawThickLine(wallCheck.position, wallCheck.position + Vector3.down * 0.7f, rayThickness, groundColor);
+        Gizmos.color = groundColor;
+        Gizmos.DrawSphere(wallCheck.position + Vector3.down * 0.7f, 0.05f);
+
+        // Tia tường
+        Vector3 wallDir = Vector3.right * moveDir;
+        Color wallColor = isHittingWall ? Color.red : Color.green;
+        DrawThickLine(wallCheck.position, wallCheck.position + wallDir * 0.3f, rayThickness, wallColor);
+        Gizmos.color = wallColor;
+        Gizmos.DrawSphere(wallCheck.position + wallDir * 0.3f, 0.04f);
+    }
+
+    void DrawThickLine(Vector3 start, Vector3 end, float thickness, Color color)
+    {
+#if UNITY_EDITOR
+        UnityEditor.Handles.color = color;
+        UnityEditor.Handles.DrawAAPolyLine(thickness, start, end);
+#else
+        Gizmos.color = color;
+        Gizmos.DrawLine(start, end);
+#endif
+    }
 }
