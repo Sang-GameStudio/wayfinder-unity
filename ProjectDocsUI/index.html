@@ -1,0 +1,818 @@
+<!--
+  ========================================
+  AI-READABLE DESIGN SYSTEM SPEC
+  Version: 1.6 | Lang: vi
+  Đọc <template id="ai-ruleset"> để biết
+  quy tắc tạo HTML từ design system này.
+  ========================================
+-->
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wayfinder - Phân Tích Kiến Trúc & Đặc Tả Kỹ Thuật</title>
+    <meta name="ai-context" content="design-system" />
+    <meta name="ai-version" content="1.6" />
+    <meta name="ai-usage" content="Tài liệu phân tích kỹ thuật và sơ đồ hệ thống của game Wayfinder, tuân thủ System Spec UI System." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Template Quy tắc AI (Định hướng sinh mã theo chuẩn thiết kế) -->
+    <template id="ai-ruleset">
+      ## AI RULESET v1.6 — ĐỌC TRƯỚC KHI TẠO HTML
+      - Chỉ dùng class có trong #component-reference
+      - Không thêm style="" inline bất kỳ chỗ nào ngoại trừ biến CSS hoặc chia cột grid-column
+      - Không tự tạo class mới
+      - Cấu trúc mô tả: badge + status + kicker -> mô tả -> mermaid -> table-tech -> callout -> code-wrapper
+    </template>
+
+    <!-- Header Hero -->
+    <header class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Technical Architecture Specification</p>
+        <h1>Wayfinder System Spec</h1>
+        <p class="lead">
+          Tài liệu phân tích chuyên sâu về kiến trúc OOP, luồng di chuyển coyote jump, các giải thuật AI tuần tra nâng cao và bản đồ liên kết mã nguồn của dự án game 2D Pixel Adventure.
+        </p>
+        <div class="chip-row">
+          <span class="chip">Unity 6 Engine</span>
+          <span class="chip">Universal Render Pipeline 2D</span>
+          <span class="chip">C# Event-Driven HUD</span>
+          <span class="chip">Modular AI Sensors</span>
+          <span class="chip">Physics Raycasting</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="container main-layout">
+        <!-- Sticky Sidebar Navigation -->
+        <aside class="sidebar">
+          <nav class="sticky-nav" id="sidebar-nav">
+            <p class="sidebar-title">Mục lục phân tích</p>
+            <ul>
+              <li><a href="#overview" class="active">1. Tổng quan & Công nghệ</a></li>
+              <li><a href="#architecture">2. Kiến trúc & Design Patterns</a></li>
+              <li><a href="#gameplay-flow">3. Luồng Cốt lõi & Game Feel</a></li>
+              <li><a href="#ai-algorithms">4. Hệ thống AI & Giải thuật</a></li>
+              <li><a href="#code-mapping">5. Bản đồ Giao tiếp & File Code</a></li>
+            </ul>
+          </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="content-area">
+          
+          <!-- Section 1: Overview & Technology Stack -->
+          <section class="section" id="overview" style="padding: 0 0 var(--space-4) 0; border-bottom: 1px solid var(--line);">
+            <h2 class="section-title anchor-header">
+              <a href="#overview" class="anchor-link">#</a>
+              1. Tổng quan & Công nghệ
+            </h2>
+            <p style="margin-bottom: var(--space-3);">
+              <strong>Wayfinder</strong> là một dự án game 2D Platformer được phát triển nhằm mục đích nghiên cứu và thực nghiệm các kỹ thuật lập trình nâng cao trong Unity. Dự án tập trung vào việc tối ưu hóa cảm giác điều khiển (Game Feel), thiết lập hệ thống AI kẻ địch hướng module tự nhiên, và tách biệt giao diện hiển thị bằng workflow UI Toolkit tiên tiến.
+            </p>
+            <div class="grid-2">
+              <div class="card">
+                <p class="kicker">Core Gameplay & Feel</p>
+                <ul style="padding-left: var(--space-3); font-size: 0.92rem; display: grid; gap: var(--space-1); list-style-type: disc;">
+                  <li><strong>Coyote Time:</strong> Cho phép nhảy thêm một khoảng ngắn sau khi rời khỏi cạnh địa hình.</li>
+                  <li><strong>Jump Buffer:</strong> Ghi nhớ lệnh nhảy sớm trước khi chạm đất giúp nhân vật thực hiện nhảy ngay lập tức khi vừa tiếp đất.</li>
+                  <li><strong>Double Jump Mechanics:</strong> Kích hoạt nhảy đôi mượt mà với nhân đôi gia tốc và thay đổi animator tương ứng.</li>
+                  <li><strong>Stomp Mechanics:</strong> Đạp đầu quái vật từ trên cao xuống để tiêu diệt chúng và tạo lực nảy bay ngược lên.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <p class="kicker">Công nghệ & Công cụ (Tech Stack)</p>
+                <ul style="padding-left: var(--space-3); font-size: 0.92rem; display: grid; gap: var(--space-1); list-style-type: disc;">
+                  <li><strong>Engine:</strong> Unity 6 (6000.3.10f1) tối ưu hóa các thành phần vật lý và biên dịch.</li>
+                  <li><strong>Graphics & Render:</strong> Universal Render Pipeline (URP) với cấu hình 2D Renderer & Pixel Perfect Camera.</li>
+                  <li><strong>Input:</strong> New Input System xử lý đầu vào theo hướng sự kiện (Event-driven) đa thiết bị.</li>
+                  <li><strong>UI Framework:</strong> UI Toolkit (UXML/USS) thay thế uGUI truyền thống giúp chia tách UI/Logic.</li>
+                  <li><strong>Level Design:</strong> RuleTiles ScriptableObject tự động hóa vẽ địa hình nối cạnh.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="callout info" style="margin-top: var(--space-3);">
+              <strong>Mục tiêu kỹ thuật:</strong> Xây dựng hệ thống code sạch tách biệt, áp dụng OOP kế thừa chuẩn mực, tối ưu hóa các cuộc gọi raycast vật lý và giảm tối đa sự phụ thuộc chéo thông qua kiến trúc hướng sự kiện.
+            </div>
+          </section>
+
+          <!-- Section 2: Architecture & Design Patterns -->
+          <section class="section" id="architecture" style="padding: var(--space-4) 0; border-bottom: 1px solid var(--line);">
+            <h2 class="section-title anchor-header">
+              <a href="#architecture" class="anchor-link">#</a>
+              2. Kiến trúc & Design Patterns
+            </h2>
+
+            <div class="card" style="margin-bottom: var(--space-4);">
+              <p class="kicker" style="margin-bottom: var(--space-2);">Cấu Trúc Thư Mục Scripts</p>
+              <pre style="background: rgba(255,255,255,0.02); color: var(--muted); padding: var(--space-3); border-radius: var(--radius-md); font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.82rem; line-height: 1.5; border: 1px solid var(--line); margin: 0; overflow-x: auto;">
+Assets/Scripts/
+├── Actors/
+│   ├── Player/      # PlayMove.cs (Điều khiển chuyển động), ItemCollector.cs (Thu thập vật phẩm)
+│   └── Enemies/     # Lớp cha Enemy.cs và các AI con (ChickenAI, BlueBirdAI, FatBirdAI, MushroomAI, TurtleAI)
+├── Items/
+│   └── Mushroom/    # MushroomBouncer.cs (Cây nấm nảy lò xo nhảy cao)
+└── UI/              # GameData.cs (Quản lý điểm số tập trung), HUDController.cs (Cập nhật HUD bằng UI Toolkit)</pre>
+            </div>
+
+            <p style="margin-bottom: var(--space-3);">
+              Kiến trúc mã nguồn của Wayfinder áp dụng các mô hình lập trình hướng đối tượng (OOP) vững chắc kết hợp các mẫu thiết kế kinh điển để giảm bớt liên kết cứng (decoupling) giữa tầng dữ liệu và tầng hiển thị:
+            </p>
+
+            <div class="grid-2" style="margin-bottom: var(--space-4);">
+              <div class="card">
+                <p class="kicker">1. OOP Inheritance (Kế thừa)</p>
+                <p style="font-size: 0.9rem; margin-bottom: var(--space-2);">
+                  Lớp cha <code>Enemy.cs</code> chứa các thành phần chung như máu (health), sát thương (damage), và các thành phần Rigidbody2D, Animator, SpriteRenderer. Các lớp AI cụ thể kế thừa lớp này để tái sử dụng và mở rộng hành vi riêng biệt.
+                </p>
+                <div class="diagram-wrapper" style="margin-bottom: 0; background: none; box-shadow: none; border: none; padding: 0;">
+                  <pre class="mermaid">
+                    classDiagram
+                        class Enemy {
+                            #float health
+                            #int damage
+                            #Rigidbody2D rb
+                            #Animator animator
+                            #SpriteRenderer spriteRenderer
+                            #Start()
+                            +TakeDamage(float amount)
+                            #Die()
+                        }
+                        <<abstract>> Enemy
+                        Enemy <|-- ChickenAI
+                        Enemy <|-- BlueBirdAI
+                        Enemy <|-- FatBirdAI
+                        Enemy <|-- MushroomAI
+                        Enemy <|-- TurtleAI
+                  </pre>
+                </div>
+              </div>
+
+              <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                  <p class="kicker">2. Singleton Pattern</p>
+                  <p style="font-size: 0.9rem; margin-bottom: var(--space-2);">
+                    Áp dụng cho <code>GameData.cs</code> để làm nơi lưu giữ trạng thái toàn cục duy nhất về điểm số trong màn chơi, cho phép truy xuất tĩnh từ mọi nơi mà không cần tham chiếu lồng nhau.
+                  </p>
+                  <div class="code-wrapper" style="margin-bottom: 0;">
+                    <div class="code-header">
+                      <span>GameData.cs - Khởi tạo Singleton</span>
+                    </div>
+                    <pre class="code-block">public static GameData instance;
+private void Awake()
+{
+    if (instance == null) instance = this;
+}</pre>
+                  </div>
+                </div>
+                
+                <div style="margin-top: var(--space-3);">
+                  <p class="kicker">3. Observer Pattern (Sự kiện)</p>
+                  <p style="font-size: 0.9rem; margin-bottom: var(--space-2);">
+                    <code>GameData.cs</code> phát sự kiện <code>OnScoreChanged</code> bằng C# Action mỗi khi điểm số tăng lên. Lớp <code>HUDController.cs</code> của UI Toolkit đăng ký lắng nghe sự kiện này để cập nhật nhãn hiển thị điểm, loại bỏ sự phụ thuộc trực tiếp từ Player sang UI.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout warning">
+              <strong>Nguyên tắc thiết kế:</strong> Nhờ mô hình Observer, nếu chúng ta thay đổi cấu trúc giao diện UI Toolkit (HUD.uxml) hoặc thậm chí quay lại dùng uGUI, mã nguồn của các lớp gameplay như <code>ItemCollector.cs</code> và <code>GameData.cs</code> hoàn toàn không cần phải sửa đổi bất cứ dòng nào.
+            </div>
+          </section>
+
+          <!-- Section 3: Core Gameplay & Event Flow -->
+          <section class="section" id="gameplay-flow" style="padding: var(--space-4) 0; border-bottom: 1px solid var(--line);">
+            <h2 class="section-title anchor-header">
+              <a href="#gameplay-flow" class="anchor-link">#</a>
+              3. Luồng Cốt lõi & Game Feel
+            </h2>
+            <p style="margin-bottom: var(--space-3);">
+              Hai cơ chế quan trọng giúp nâng cao đáng kể cảm giác điều khiển (Game Feel) là <strong>Coyote Time</strong> (giúp người chơi nhảy khi đã rời chân khỏi mép rìa đất một khoảng thời gian cực ngắn) và <strong>Jump Buffer</strong> (nhớ lệnh nhảy khi người chơi nhấn nút nhảy trước khi tiếp đất):
+            </p>
+
+            <div class="grid-2" style="margin-bottom: var(--space-4);">
+              <div class="card">
+                <p class="kicker">Coyote Time & Jump Buffer Logic</p>
+                <ul style="padding-left: var(--space-3); font-size: 0.88rem; display: grid; gap: var(--space-2); list-style-type: square; margin-bottom: var(--space-3);">
+                  <li>Nếu chạm đất (`IsGrounded()`) và vận tốc Y nhỏ: Reset `coyoteTimeCounter = coyoteTime` và đặt `jumpCount = 0` (được nhảy tiếp).</li>
+                  <li>Nếu rơi tự do hoặc đang nhảy: Bộ đếm `coyoteTimeCounter` liên tục giảm trừ theo thời gian thực (`Time.deltaTime`).</li>
+                  <li>Khi người chơi nhấn nút Nhảy: Kích hoạt `jumpBufferCounter = jumpBufferTime` (chờ nhảy).</li>
+                  <li>Khi bộ đệm chờ nhảy > 0: Nếu là nhảy lần 1 và còn trong khoảng Coyote Time, hoặc là nhảy lần 2 (Double Jump) trên không, thực hiện nhảy và reset bộ đếm.</li>
+                </ul>
+              </div>
+              
+              <div class="card">
+                <p class="kicker">Mã nguồn Triển khai cụ thể (PlayMove.cs)</p>
+                <div class="code-wrapper" style="margin-bottom: 0;">
+                  <div class="code-header">
+                    <span>PlayMove.cs - Cập nhật bộ đếm thời gian</span>
+                    <button class="btn-copy">Copy</button>
+                  </div>
+                  <pre class="code-block">void UpdateTimers()
+{
+    if (IsGrounded())
+    {
+        if (myRidibody.linearVelocity.y <= 0.1f)
+        {
+            coyoteTimeCounter = coyoteTime;
+            jumpCount = 0;
+        }
+    }
+    else
+    {
+        coyoteTimeCounter -= Time.deltaTime;
+    }
+
+    if (jumpBufferCounter > 0)
+    {
+        jumpBufferCounter -= Time.deltaTime;
+    }
+}</pre>
+                  </div>
+                </div>
+              </div>
+
+            <!-- Sequence Diagram: Enemy Stomp Mechanics -->
+            <div class="card" style="margin-bottom: var(--space-4);">
+              <p class="kicker">Sơ đồ tương tác va chạm dẫm đầu quái (Stomp Mechanics)</p>
+              <p style="font-size: 0.9rem; margin-bottom: var(--space-3);">
+                Khi người chơi rơi xuống và chạm vào đỉnh của kẻ địch (normal Y < -0.5f), hệ thống kích hoạt chuỗi sự kiện tiêu diệt kẻ địch và tạo lực phản lực đẩy người chơi bay cao trở lại:
+              </p>
+              <div class="diagram-wrapper" style="margin-bottom: var(--space-2);">
+                <pre class="mermaid">
+                  sequenceDiagram
+                      autonumber
+                      actor Player as Player Character
+                      participant Enemy as Enemy (Mushroom/Chicken)
+                      participant PL_Rb as Player Rigidbody2D
+                      participant EN_Anim as Enemy Animator
+                      participant EN_Col as Enemy Collider2D
+
+                      Player->>Enemy: OnCollisionEnter2D (Va chạm vật lý)
+                      Note over Enemy: Kiểm tra normal.y < -0.5f (Hướng dẫm từ trên xuống)
+                      Enemy->>EN_Anim: SetTrigger("IsHitting") & SetBool("IsRunning", false)
+                      Enemy->>PL_Rb: linearVelocity = new Vector2(vx, 12f) (Đẩy nhảy ngược lên)
+                      Enemy->>EN_Col: Set enabled = false (Tắt va chạm để tránh đè sát thương)
+                      Enemy->>Enemy: Tắt Script AI (this.enabled = false)
+                      Enemy->>Enemy: Gọi Invoke("Die", 0.5f)
+                      Note over Enemy: Sau 0.5s: Destroy(gameObject) biến mất
+                </pre>
+                <div class="diagram-caption">Hình 3.1: Quy trình xử lý dẫm đạp tiêu diệt quái vật từ trên cao</div>
+              </div>
+            </div>
+
+            <!-- Flowchart: Fruit Collection -->
+            <div class="card">
+              <p class="kicker">Luồng xử lý sự kiện thu thập trái cây (Fruit Collection Flow)</p>
+              <div class="diagram-wrapper" style="margin-bottom: var(--space-2);">
+                <pre class="mermaid">
+                  flowchart TD
+                      Start([Player đi vào vùng Trigger quả]) --> Trigger[OnTriggerEnter2D]
+                      Trigger --> CheckTag{Tag của vật va chạm == 'Fruit'?}
+                      CheckTag -->|Không| End([Bỏ qua])
+                      CheckTag -->|Có| IncScore[Tăng điểm: GameData.instance.Score++]
+                      IncScore --> InvokeEvent[Kích hoạt sự kiện GameData.OnScoreChanged]
+                      InvokeEvent --> UpdateUI[HUDController nhận tin, cập nhật scoreLabel.text]
+                      IncScore --> DestroyItem[Destroy Fruit GameObject khỏi Scene]
+                      DestroyItem --> End
+                </pre>
+                <div class="diagram-caption">Hình 3.2: Sơ đồ luồng sự kiện thu thập hoa quả nâng điểm số HUD</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4: AI & Patrol Algorithms -->
+          <section class="section" id="ai-algorithms" style="padding: var(--space-4) 0; border-bottom: 1px solid var(--line);">
+            <h2 class="section-title anchor-header">
+              <a href="#ai-algorithms" class="anchor-link">#</a>
+              4. Hệ thống AI & Giải thuật
+            </h2>
+            <p class="lead" style="margin-bottom: var(--space-4);">
+              Dự án sở hữu 5 mô hình AI kẻ thù có hành vi và các giải thuật nhận thức môi trường (Raycast, Sin Wave, State Machine) phong phú:
+            </p>
+
+            <!-- AI Tab Interface -->
+            <div class="card">
+              <p class="kicker">Chọn loại Kẻ địch để xem giải thuật chi tiết</p>
+              
+              <div class="tabs" id="diagram-tabs" style="margin-bottom: var(--space-3);">
+                <button class="tab-btn active" onclick="switchDiagramTab(event, 'diag-chicken')">Chicken AI</button>
+                <button class="tab-btn" onclick="switchDiagramTab(event, 'diag-bluebird')">BlueBird AI</button>
+                <button class="tab-btn" onclick="switchDiagramTab(event, 'diag-mushroom')">Mushroom AI</button>
+                <button class="tab-btn" onclick="switchDiagramTab(event, 'diag-fatbird')">FatBird AI</button>
+                <button class="tab-btn" onclick="switchDiagramTab(event, 'diag-turtle')">Turtle AI</button>
+              </div>
+
+              <!-- Chicken AI -->
+              <div id="diag-chicken" class="tab-content">
+                <div style="margin-bottom: var(--space-3);">
+                  <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Reactive AI (Đuổi theo &amp; Tránh vực)</span>
+                  <p style="font-size: 0.92rem; margin-bottom: var(--space-2);">
+                    <strong>ChickenAI</strong> liên tục kiểm tra vị trí Player. Khi Player lọt vào bán kính phát hiện <code>detectionRange</code> và không vượt quá chiều cao tối đa, gà sẽ chuyển sang chế độ đuổi theo. Đồng thời, nó bắn tia Raycast hướng xuống đất phía trước mặt và ngang tường để tự động dừng lại nếu đâm vào tường hoặc chuẩn bị bước hụt chân xuống vực thẳm.
+                  </p>
+                </div>
+                <div class="diagram-wrapper" style="margin-bottom: var(--space-3);">
+                  <pre class="mermaid">
+                    flowchart TD
+                        Start([Update Loop]) --> DistCheck{Khoảng cách X <= detectionRange\n& Y <= maxDetectionHeight?}
+                        DistCheck -->|Không| SetIdle[Dừng chạy\nIsRunning = false]
+                        DistCheck -->|Có| SetChase[Nhắm hướng Player\nmoveDir = 1 hoặc -1]
+                        SetChase --> RaycastCheck{FrontGrounded & !HittingWall?}
+                        RaycastCheck -->|Có| Run[Chạy về phía Player\nVelocity.x = moveDir * Speed\nUpdateFacing]
+                        RaycastCheck -->|Không| SetIdle
+                  </pre>
+                  <div class="diagram-caption">Hình 4.1: Sơ đồ thuật toán đuổi bắt an toàn của ChickenAI</div>
+                </div>
+                <div class="code-wrapper" style="margin-bottom: 0;">
+                  <div class="code-header">
+                    <span>ChickenAI.cs - Hàm di chuyển với kiểm tra vật lý</span>
+                    <button class="btn-copy">Copy</button>
+                  </div>
+                  <pre class="code-block">void HandleMovement()
+{
+    if (isChasing)
+    {
+        int moveDir = (playerTransform.position.x > transform.position.x) ? 1 : -1;
+        bool isFrontGrounded = Physics2D.Raycast(wallCheck.position, Vector2.down, 0.7f, groundLayer);
+        bool isHittingWall = Physics2D.Raycast(wallCheck.position, Vector2.right * moveDir, 0.3f, groundLayer);
+
+        if (isFrontGrounded && !isHittingWall)
+        {
+            animator.SetBool("IsRunning", true);
+            rb.linearVelocity = new Vector2(moveDir * moveSpeed, rb.linearVelocity.y);
+            UpdateFacing(moveDir);
+        }
+        else
+        {
+            StopMoving();
+            UpdateFacing(moveDir);
+        }
+    }
+    else
+    {
+        StopMoving();
+    }
+}</pre>
+                </div>
+              </div>
+
+              <!-- BlueBird AI -->
+              <div id="diag-bluebird" class="tab-content hidden-tab">
+                <div style="margin-bottom: var(--space-3);">
+                  <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Coordinate-Based AI (Tuần tra Ping-Pong trên không)</span>
+                  <p style="font-size: 0.92rem; margin-bottom: var(--space-2);">
+                    <strong>BlueBirdAI</strong> là AI tuần tra trên không với trọng lực bằng 0. Nó lưu giữ vị trí xuất phát <code>startPosition</code> làm tâm đối xứng, bay qua lại liên tục theo trục ngang và tự động đổi hướng di chuyển khi vượt quá khoảng cách <code>patrolRange</code> so với tâm.
+                  </p>
+                </div>
+                <div class="diagram-wrapper" style="margin-bottom: var(--space-3);">
+                  <pre class="mermaid">
+                    flowchart TD
+                        Start([Update Loop]) --> Calculate[Tính toán khoảng cách hiện tại so với tâm\ndist = Position.x - startPosition.x]
+                        Calculate --> EdgeCheck{dist >= patrolRange & hướng đi Phải\nHOẶC dist <= -patrolRange & hướng đi Trái?}
+                        EdgeCheck -->|Có| Flip[Quay đầu\nwalkDirection *= -1\nCập nhật scale]
+                        EdgeCheck -->|Không| Fly[Bay thẳng tiếp tục\nVelocity.x = walkDirection * Speed]
+                        Flip --> Fly
+                  </pre>
+                  <div class="diagram-caption">Hình 4.2: Sơ đồ di chuyển tuần tra đối xứng của BlueBirdAI</div>
+                </div>
+                <div class="code-wrapper" style="margin-bottom: 0;">
+                  <div class="code-header">
+                    <span>BlueBirdAI.cs - Logic tuần tra dựa trên vị trí bắt đầu</span>
+                    <button class="btn-copy">Copy</button>
+                  </div>
+                  <pre class="code-block">void PatrolLogic()
+{
+    float distanceFromStart = transform.position.x - startPosition.x;
+
+    if (distanceFromStart >= patrolRange && walkDirection == 1)
+    {
+        Flip();
+    }
+    else if (distanceFromStart <= -patrolRange && walkDirection == -1)
+    {
+        Flip();
+    }
+
+    rb.linearVelocity = new Vector2(moveSpeed * walkDirection, 0);
+}</pre>
+                </div>
+              </div>
+
+              <!-- Mushroom AI -->
+              <div id="diag-mushroom" class="tab-content hidden-tab">
+                <div style="margin-bottom: var(--space-3);">
+                  <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Timer-Based State Machine (Tuần tra &amp; Đổi hướng ngẫu nhiên)</span>
+                  <p style="font-size: 0.92rem; margin-bottom: var(--space-2);">
+                    <strong>MushroomAI</strong> tự động tuần tra trên nền đất phẳng bằng cách sử dụng bộ đếm thời gian <code>stateTimer</code> để luân phiên giữa trạng thái Đứng Yên (Idle) và Đi bộ (Walk). Khi đi bộ, nó liên tục quét đất phía trước để tránh rơi tự do và đâm tường. Hỗ trợ bất đồng bộ hóa lúc sinh quái nhờ lấy thời gian ngẫu nhiên ban đầu.
+                  </p>
+                </div>
+                <div class="diagram-wrapper" style="margin-bottom: var(--space-3);">
+                  <pre class="mermaid">
+                    flowchart TD
+                        Start([Update Loop]) --> DecTimer[stateTimer -= Time.deltaTime]
+                        DecTimer --> TimerCheck{stateTimer <= 0?}
+                        TimerCheck -->|Có| ToggleState[Đảo trạng thái isWalking = !isWalking\nReset stateTimer\nSet animator]
+                        TimerCheck -->|Không| RunState
+                        ToggleState --> RunState{isWalking == true?}
+                        RunState -->|Không| Stop[Đứng yên\nVelocity.x = 0]
+                        RunState -->|Có| Move[Raycast quét đất & tường phía trước]
+                        Move --> TurnCheck{ActuallyOnGround &\n(!FrontGrounded || HittingWall)?}
+                        TurnCheck -->|Có| Flip[Quay đầu\nwalkDirection *= -1\nUpdate scale]
+                        TurnCheck -->|Không| ApplyVel[Di chuyển tiếp\nVelocity.x = walkDirection * Speed]
+                        Flip --> ApplyVel
+                  </pre>
+                  <div class="diagram-caption">Hình 4.3: Máy trạng thái tuần tra có hẹn giờ của MushroomAI</div>
+                </div>
+                <div class="code-wrapper" style="margin-bottom: 0;">
+                  <div class="code-header">
+                    <span>MushroomAI.cs - Chuyển đổi trạng thái hẹn giờ và logic quét tường/vực</span>
+                    <button class="btn-copy">Copy</button>
+                  </div>
+                  <pre class="code-block">void HandleState()
+{
+    stateTimer -= Time.deltaTime;
+    if (stateTimer <= 0)
+    {
+        isWalking = !isWalking;
+        stateTimer = isWalking ? walkTime : idleTime;
+        animator.SetBool("IsRunning", isWalking);
+        if (!isWalking) rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+    }
+
+    if (isWalking) MoveLogic();
+}
+
+void MoveLogic()
+{
+    bool isFrontGrounded = Physics2D.Raycast(wallCheck.position, Vector2.down, 0.5f, groundLayer);
+    bool isHittingWall = Physics2D.Raycast(wallCheck.position, transform.right * walkDirection, 0.2f, groundLayer);
+    bool isActuallyOnGround = Physics2D.Raycast(transform.position, Vector2.down, 0.6f, groundLayer);
+
+    if (isActuallyOnGround && (!isFrontGrounded || isHittingWall))
+    {
+        Flip();
+    }
+
+    rb.linearVelocity = new Vector2(moveSpeed * walkDirection, rb.linearVelocity.y);
+}</pre>
+                </div>
+              </div>
+
+              <!-- FatBird AI -->
+              <div id="diag-fatbird" class="tab-content hidden-tab">
+                <div style="margin-bottom: var(--space-3);">
+                  <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Sinusoidal Hover &amp; Drop Attack (AI Bẫy Rơi Tự Do)</span>
+                  <p style="font-size: 0.92rem; margin-bottom: var(--space-2);">
+                    <strong>FatBirdAI</strong> treo lơ lửng trên cao và thực hiện chuyển động hình sin êm ái trên trục Y bằng hàm <code>Mathf.Sin</code>. Khi Player đi qua ngay phía dưới chân nó (đo bằng chiều rộng quét <code>detectionWidth</code> và chiều cao <code>detectionHeight</code>), nó chuyển sang chế độ rơi tự do tốc độ cao (chuyển Body Type sang Dynamic, tăng trọng lực và tốc độ). Sau khi chạm đất, nó đứng chờ một lát rồi bay từ từ về vị trí gốc ban đầu.
+                  </p>
+                </div>
+                <div class="diagram-wrapper" style="margin-bottom: var(--space-3);">
+                  <pre class="mermaid">
+                    flowchart TD
+                        Start([Update Loop]) --> StateCheck{currentState?}
+                        
+                        StateCheck -->|Hover| Hover[Bay hình sin theo Y\nY = startPos.y + Sin*hoverRange]
+                         Hover --> CheckPlayer{Player nằm bên dưới chân\n& Khoảng cách Y &lt; detectionHeight?}
+                        CheckPlayer -->|Có| StartFall[Chuyển State: Fall\nRigidbody = Dynamic, GravityScale = 3\nVelocity.y = -fallSpeed]
+                        CheckPlayer -->|Không| Hover
+                        
+                        StateCheck -->|Fall| FallCheck{Chạm Layer Ground?}
+                        FallCheck -->|Có| Ground[Chuyển State: Ground\nRigidbody = Kinematic, Velocity = 0\nReset stateTimer = groundWaitTime]
+                        
+                        StateCheck -->|Ground| Wait[stateTimer -= Time.deltaTime]
+                        Wait --> WaitCheck{stateTimer <= 0?}
+                        WaitCheck -->|Có| Return[Chuyển State: Return\nPlay Idle animation]
+                        
+                        StateCheck -->|Return| ReturnMove[Dùng MoveTowards tiến về startPosition]
+                        ReturnMove --> DistanceCheck{Khoảng cách tới tâm < 0.01f?}
+                        DistanceCheck -->|Có| ResetHover[Chuyển State: Hover\nCân chỉnh lại offset thời gian]
+                  </pre>
+                  <div class="diagram-caption">Hình 4.4: Máy trạng thái bẫy rơi tự do của FatBirdAI</div>
+                </div>
+                <div class="code-wrapper" style="margin-bottom: 0;">
+                  <div class="code-header">
+                    <span>FatBirdAI.cs - Hàm quét phát hiện Player và rơi nện mục tiêu</span>
+                    <button class="btn-copy">Copy</button>
+                  </div>
+                  <pre class="code-block">void CheckForPlayer()
+{
+    if (playerTransform == null) return;
+
+    float xDistance = Mathf.Abs(transform.position.x - playerTransform.position.x);
+    float yDistance = transform.position.y - playerTransform.position.y;
+
+    if (xDistance < detectionWidth && yDistance > 0 && yDistance < detectionHeight)
+    {
+        StartFalling();
+    }
+}
+
+void StartFalling()
+{
+    currentState = FatBirdState.Fall;
+    rb.bodyType = RigidbodyType2D.Dynamic;
+    rb.gravityScale = 3f;
+    rb.linearVelocity = new Vector2(0, -fallSpeed);
+    animator.Play("Fall");
+}</pre>
+                </div>
+              </div>
+
+              <!-- Turtle AI -->
+              <div id="diag-turtle" class="tab-content hidden-tab">
+                <div style="margin-bottom: var(--space-3);">
+                  <span class="status-label stable" style="margin-bottom: var(--space-2); display: inline-block;">Spike Cycle State Machine (AI Chu Kỳ Gai)</span>
+                  <p style="font-size: 0.92rem; margin-bottom: var(--space-2);">
+                    <strong>TurtleAI</strong> không di chuyển mà tự động thay đổi trạng thái gai nhọn để bảo vệ mình theo chu kỳ thời gian. Nó có 3 trạng thái: <code>Safe</code> (Không có gai, Player dẫm đầu sẽ tiêu diệt được rùa), <code>Dangerous</code> (Đang mọc gai và duy trì gai, Player chạm vào hướng nào cũng sẽ tử trận), <code>Hiding</code> (Đang thu hồi gai).
+                  </p>
+                </div>
+                <div class="diagram-wrapper" style="margin-bottom: var(--space-3);">
+                  <pre class="mermaid">
+                    flowchart TD
+                        Start([Update Loop]) --> Timer[stateTimer -= Time.deltaTime]
+                        Timer --> TimerCheck{stateTimer <= 0?}
+                        TimerCheck -->|Có| Transition{currentState?}
+                        TimerCheck -->|Không| Keep[Giữ nguyên trạng thái]
+                        
+                        Transition -->|Safe| ToDangerous[Chuyển Dangerous\nSetIsSpikesOutting = true\nTimer = transitionDuration + withSpikesDuration]
+                        Transition -->|Dangerous| ToHiding[Chuyển Hiding\nSetIsSpikesOutting = false\nTimer = transitionDuration]
+                        Transition -->|Hiding| ToSafe[Chuyển Safe\nTimer = noSpikesDuration]
+                  </pre>
+                  <div class="diagram-caption">Hình 4.5: Chu kỳ chuyển đổi trạng thái mọc gai của TurtleAI</div>
+                </div>
+                <div class="code-wrapper" style="margin-bottom: 0;">
+                  <div class="code-header">
+                    <span>TurtleAI.cs - Đăng ký va chạm gây sát thương tùy theo trạng thái gai</span>
+                    <button class="btn-copy">Copy</button>
+                  </div>
+                  <pre class="code-block">private void OnCollisionEnter2D(Collision2D collision)
+{
+    if (collision.gameObject.CompareTag("Player"))
+    {
+        ContactPoint2D contact = collision.GetContact(0);
+        var playerMove = collision.gameObject.GetComponent<PlayMove>();
+
+        if (currentState == TurtleState.Dangerous || currentState == TurtleState.Hiding)
+        {
+            // Đang có gai -> Player bị thương / chết
+            if (playerMove != null) playerMove.Die();
+        }
+        else
+        {
+            // Trạng thái Safe -> Nhảy dẫm từ trên xuống thì rùa bị tiêu diệt
+            if (contact.normal.y < -0.5f)
+            {
+                HitByPlayer(collision.gameObject);
+            }
+            else
+            {
+                // Chạm cạnh hông vẫn chết
+                if (playerMove != null) playerMove.Die();
+            }
+        }
+    }
+}</pre>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- Section 5: Code Directory Communication & Reading Guide -->
+          <section class="section" id="code-mapping" style="padding: var(--space-4) 0 0 0;">
+            <h2 class="section-title anchor-header">
+              <a href="#code-mapping" class="anchor-link">#</a>
+              5. Bản đồ Giao tiếp & File Code
+            </h2>
+            <p style="margin-bottom: var(--space-4);">
+              Dưới đây là bảng lộ trình phân tích các file mã nguồn cốt lõi trong dự án. Các liên kết được cấu hình động giúp mở trực tiếp mã nguồn trong IDE của bạn:
+            </p>
+
+            <div class="table-responsive" style="margin-bottom: 0;">
+              <table class="table-tech">
+                <thead>
+                  <tr>
+                    <th>Tên File (Mở C#)</th>
+                    <th>Phân Loại</th>
+                    <th>Đường Dẫn Chi Tiết</th>
+                    <th>Nhiệm Vụ Kỹ Thuật (Role &amp; Responsibilities)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Actors/Player/PlayMove.cs">PlayMove.cs</a></code></td>
+                    <td>Player Controller</td>
+                    <td><code>Assets/Scripts/Actors/Player/</code></td>
+                    <td>Nhận input di chuyển, tính toán bộ đệm nhảy Coyote Time &amp; Jump Buffer, cập nhật tham số Animator.</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Actors/Player/ItemCollector.cs">ItemCollector.cs</a></code></td>
+                    <td>Player Collector</td>
+                    <td><code>Assets/Scripts/Actors/Player/</code></td>
+                    <td>Bắt sự kiện trigger va chạm trái cây (Fruit tag), cộng điểm vào GameData và hủy vật phẩm.</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Actors/Enemies/Enemy.cs">Enemy.cs</a></code></td>
+                    <td>Base Enemy</td>
+                    <td><code>Assets/Scripts/Actors/Enemies/</code></td>
+                    <td>Lớp cha thiết lập HP, sát thương cơ bản và các phương thức chịu sát thương (TakeDamage), chết (Die).</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Actors/Enemies/Chicken/ChickenAI.cs">ChickenAI.cs</a></code></td>
+                    <td>Enemy AI</td>
+                    <td><code>Assets/Scripts/Actors/Enemies/Chicken/</code></td>
+                    <td>Quét tầm mắt phát hiện Player để truy đuổi, kết hợp raycast kiểm tra mép đất để tự đứng lại.</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Actors/Enemies/BlueBird/BlueBirdAI.cs">BlueBirdAI.cs</a></code></td>
+                    <td>Enemy AI</td>
+                    <td><code>Assets/Scripts/Actors/Enemies/BlueBird/</code></td>
+                    <td>Tuần tra qua lại trên không trung (không trọng lực) giới hạn bởi khoảng cách so với điểm xuất phát.</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Actors/Enemies/Mushroom/MushroomAI.cs">MushroomAI.cs</a></code></td>
+                    <td>Enemy AI</td>
+                    <td><code>Assets/Scripts/Actors/Enemies/Mushroom/</code></td>
+                    <td>Máy trạng thái hẹn giờ luân chuyển đi bộ và đứng yên, đổi hướng đi khi phát hiện tường hoặc hụt đất.</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Actors/Enemies/FatBird/FatBirdAI.cs">FatBirdAI.cs</a></code></td>
+                    <td>Enemy AI</td>
+                    <td><code>Assets/Scripts/Actors/Enemies/FatBird/</code></td>
+                    <td>Bay hình sin nhấp nhô, rơi nện tự do xuống đất khi Player đi qua phía dưới chân và bay từ từ trở về.</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Actors/Enemies/Turtle/TurtleAI.cs">TurtleAI.cs</a></code></td>
+                    <td>Enemy AI</td>
+                    <td><code>Assets/Scripts/Actors/Enemies/Turtle/</code></td>
+                    <td>Chu kỳ mọc gai và thu gai. Chỉ chịu sát thương dẫm đầu khi đang ở trạng thái an toàn không gai (Safe).</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/Items/Mushroom/MushroomBouncer.cs">MushroomBouncer.cs</a></code></td>
+                    <td>Interactive Item</td>
+                    <td><code>Assets/Scripts/Items/Mushroom/</code></td>
+                    <td>Tạo phản hồi nảy nấm lò xo (Trigger Bounce animation) khi có nhân vật dẫm đạp từ phía trên.</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/UI/GameData.cs">GameData.cs</a></code></td>
+                    <td>State Manager</td>
+                    <td><code>Assets/Scripts/UI/</code></td>
+                    <td>Singleton lưu trữ điểm số. Phát tín hiệu sự kiện OnScoreChanged mỗi khi thay đổi giá trị điểm.</td>
+                  </tr>
+                  <tr>
+                    <td><code><a href="file:///d:/Study/Unity/Personal/wayfinder-unity/Assets/Scripts/UI/HUDController.cs">HUDController.cs</a></code></td>
+                    <td>UI Controller</td>
+                    <td><code>Assets/Scripts/UI/</code></td>
+                    <td>Đăng ký lắng nghe sự kiện từ GameData để cập nhật nhãn số điểm hiển thị trên HUD thiết kế bằng UI Toolkit.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-card">
+          <p>Tài liệu đặc tả kiến trúc kỹ thuật - Dự án Wayfinder 2D Pixel Adventure | Sinh viên Intern: Nguyễn Hữu Sang</p>
+          <div class="chip-row">
+            <span class="chip">Unity 6 Spec</span>
+            <span class="chip">Game Feel System</span>
+            <span class="chip">Modular AI Spec</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Script điều khiển chuyển Tab và cấu hình Mermaid.js -->
+    <script>
+      function switchDiagramTab(event, tabId) {
+        // Ẩn tất cả các nội dung tab bằng cách thêm class hidden-tab
+        const contents = document.querySelectorAll('.tab-content');
+        contents.forEach(content => {
+          content.classList.add('hidden-tab');
+        });
+
+        // Hủy kích hoạt tất cả các nút tab trong khối tabs tương ứng
+        const tabContainer = event.currentTarget.closest('.card');
+        const buttons = tabContainer.querySelectorAll('.tabs .tab-btn');
+        buttons.forEach(btn => {
+          btn.classList.remove('active');
+        });
+
+        // Hiển thị tab được chọn bằng cách xóa class hidden-tab
+        document.getElementById(tabId).classList.remove('hidden-tab');
+        event.currentTarget.classList.add('active');
+      }
+    </script>
+
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: 'base',
+        themeVariables: {
+          fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
+          fontSize: '13px',
+          primaryColor: '#fffaf2',
+          primaryBorderColor: '#0f6b63',
+          primaryTextColor: '#1b2430',
+          lineColor: '#0f6b63',
+          arrowheadColor: '#0f6b63',
+          background: '#ffffff',
+          clusterBkg: '#fbf8f3',
+          clusterBorder: '#e5d9c8',
+          actorBkg: '#fffaf2',
+          actorBorder: '#e5d9c8',
+          actorTextColor: '#1b2430',
+          signalColor: '#0f6b63',
+          signalTextColor: '#4b5563',
+          labelBoxBkgColor: '#fbf8f3',
+          labelBoxBorderColor: '#e5d9c8',
+          loopBkgColor: '#faf6ee'
+        },
+        flowchart: { 
+          useMaxWidth: false,
+          htmlLabels: true
+        },
+        sequence: { 
+          useMaxWidth: false,
+          showSequenceNumbers: true 
+        }
+      });
+    </script>
+
+    <!-- Script sao chép mã nguồn nhanh -->
+    <script>
+      document.querySelectorAll('.btn-copy').forEach(button => {
+        button.addEventListener('click', () => {
+          const wrapper = button.closest('.code-wrapper');
+          if (!wrapper) return;
+          
+          const codeBlock = wrapper.querySelector('.code-block');
+          if (!codeBlock) return;
+          
+          const codeText = codeBlock.textContent || codeBlock.innerText;
+          
+          navigator.clipboard.writeText(codeText).then(() => {
+            const originalText = button.textContent;
+            button.textContent = 'Copied! ✓';
+            
+            const origBg = button.style.background;
+            const origBorder = button.style.borderColor;
+            const origColor = button.style.color;
+            
+            button.style.background = 'var(--accent-2)';
+            button.style.borderColor = 'var(--accent-2)';
+            button.style.color = '#ffffff';
+            
+            setTimeout(() => {
+              button.textContent = originalText;
+              button.style.background = origBg;
+              button.style.borderColor = origBorder;
+              button.style.color = origColor;
+            }, 2000);
+          }).catch(err => {
+            console.error('Không thể sao chép mã nguồn: ', err);
+          });
+        });
+      });
+    </script>
+
+    <!-- Script ScrollSpy cho Sidebar điều hướng tự động -->
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        const observerOptions = {
+          root: null,
+          rootMargin: '-15% 0px -75% 0px',
+          threshold: 0
+        };
+
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute('id');
+              const navLink = document.querySelector(`#sidebar-nav a[href="#${id}"]`);
+              if (!navLink) return;
+
+              document.querySelectorAll('#sidebar-nav a').forEach(link => {
+                link.classList.remove('active');
+              });
+              navLink.classList.add('active');
+            }
+          });
+        }, observerOptions);
+
+        document.querySelectorAll('.content-area .section').forEach(section => {
+          observer.observe(section);
+        });
+      });
+    </script>
+  </body>
+</html>
